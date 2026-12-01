@@ -39,7 +39,7 @@ class MenuBar;
 class NotificationListener;
 class Notifications;
 class SettingsServer;
-class StageManager;
+class StageHost;
 class StartMenu;
 class SystemChrome;
 class SystemStatusReader;
@@ -123,7 +123,7 @@ struct AppState {
     std::unique_ptr<GlassMenu> menu;
     std::unique_ptr<MenuBar> menuBar; // the menu bar at the top of the main display (menuBar)
     std::unique_ptr<WindowPreview> preview;
-    std::unique_ptr<StageManager> stage;
+    std::unique_ptr<StageHost> stage;
     std::unique_ptr<GenieMinimize> genie;
     std::unique_ptr<WinKey> winKey;
     std::unique_ptr<ImeWatcher> imeWatcher; // the events that may change the input method (issue #56)

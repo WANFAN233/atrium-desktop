@@ -201,7 +201,7 @@ void StageManager::Stage(const Set& keys, bool add, HWND front, bool activate, c
         if (!HasKey(stage_, k))
             stage_.push_back(k);
     RemoveKeysFromRecent(keys);
-    Save();
+    NotifyStateChanged();
 }
 
 // The window's picture is taken first (a minimized window has none); it goes down once it has, or
@@ -301,7 +301,7 @@ void StageManager::ReleaseUp()
             SetTransitions(h, true);
     for (const TaskItem& t : items_)
         for (HWND h : t.windows)
-            if (!up_.contains(h) && !parked_.contains(h) && !Flying(h) && IsWindow(h))
+            if (!up_.contains(h) && !parked_.contains(h) && !Flying(h) && IsWindow(h) && OnMonitor(h, monitor_))
                 SetTransitions(h, true);
     up_.clear();
     restoring_.clear();
@@ -403,7 +403,7 @@ bool StageManager::AdoptMinimized()
     if (hasPicture)
         Launch();
     Log(L"stage: %s minimized to the strip (%s)", gone.front().c_str(), hasPicture ? L"picture" : L"placeholder");
-    Save();
+    NotifyStateChanged();
     return true;
 }
 
@@ -558,7 +558,7 @@ void StageManager::Prune()
         return true;
     });
     PruneSurfaceCaches();
-    Save();
+    NotifyStateChanged();
 }
 
 // ---- beside the strip --------------------------------------------------------------------------
@@ -567,9 +567,9 @@ void StageManager::Prune()
 // its place to come back to (its picture lands there). Maximized windows stay as they are, under
 // the strip, and so do minimized ones that come back maximized (IsZoomed is false while they are down):
 // moved, the picture would land beside the strip and the window then come up over all of the screen.
-void StageManager::MoveBeside(HWND window)
+void StageManager::MoveBeside(HWND window, bool allowCrossMonitor)
 {
-    if (!window || !IsWindow(window) || !IsWindowEnabled(window) || IsZoomed(window) || !OnMonitor(window, monitor_))
+    if (!window || !IsWindow(window) || !IsWindowEnabled(window) || IsZoomed(window) || (!allowCrossMonitor && !OnMonitor(window, monitor_)))
         return;
     const bool down = IsIconic(window) != FALSE;
     WINDOWPLACEMENT wp{sizeof(wp)};
@@ -589,9 +589,22 @@ void StageManager::MoveBeside(HWND window)
         return;
     }
     RECT to = frame;
-    if (!Beside(to))
+    bool moved = false;
+    if (allowCrossMonitor && !down && !OnMonitor(window, monitor_)) {
+        const RECT wa = WorkArea();
+        const LONG w = std::min(to.right - to.left, wa.right - wa.left);
+        const LONG h = std::min(to.bottom - to.top, wa.bottom - wa.top);
+        to.left = std::clamp(to.left, wa.left, wa.right - w);
+        to.top = std::clamp(to.top, wa.top, wa.bottom - h);
+        to.right = to.left + w;
+        to.bottom = to.top + h;
+        moved = true;
+    }
+    if (Beside(to))
+        moved = true;
+    if (!moved)
         return;
-    const LONG dl = to.left - frame.left, dr = to.right - frame.right;
+    const LONG dl = to.left - frame.left, dt = to.top - frame.top, dr = to.right - frame.right, db = to.bottom - frame.bottom;
     if (parked != parked_.end())
         parked->second.frame = to;
     if (down) {
@@ -599,7 +612,7 @@ void StageManager::MoveBeside(HWND window)
     } else {
         RECT r{};
         GetWindowRect(window, &r);
-        SetWindowPos(window, nullptr, r.left + dl, r.top, r.right + dr - r.left - dl, r.bottom - r.top,
+        SetWindowPos(window, nullptr, r.left + dl, r.top + dt, (r.right + dr) - (r.left + dl), (r.bottom + db) - (r.top + dt),
                      SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS);
     }
     Log(L"stage: %p moved beside the strip", window);
@@ -716,7 +729,7 @@ void StageManager::RestoreAll()
     for (const auto& [app, ph] : placeholders_)
         ForgetImages(L"stage|p|" + app, false);
     placeholders_.clear();
-    Save();
+    NotifyStateChanged();
     Rebuild();
 }
 

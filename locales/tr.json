@@ -1143,6 +1143,12 @@
   "Opens File Explorer.": "Dosya Gezgini'ni açar.",
   "Read WeChat local database (experimental)": "WeChat yerel veritabanını oku (deneysel)",
   "Read WeChat local database": "WeChat yerel veritabanını oku",
-  "Reads WeChat 4.x's local encrypted session and contact databases in memory (read-only) for chat names and message previews, including on WeChat 4.2.1.11+ or when closed to the tray. Decrypted data never touches disk. Off by default.": "Sohbet adları ve ileti önizlemeleri için WeChat 4.x yerel şifreli oturum ve kişi veritabanlarını bellekte (salt okunur) çözer; WeChat 4.2.1.11+ ve tepsiye kapatıldığında da çalışır. Çözülen veriler diske yazılmaz. Varsayılan olarak kapalıdır."
+  "Reads WeChat 4.x's local encrypted session and contact databases in memory (read-only) for chat names and message previews, including on WeChat 4.2.1.11+ or when closed to the tray. Decrypted data never touches disk. Off by default.": "Sohbet adları ve ileti önizlemeleri için WeChat 4.x yerel şifreli oturum ve kişi veritabanlarını bellekte (salt okunur) çözer; WeChat 4.2.1.11+ ve tepsiye kapatıldığında da çalışır. Çözülen veriler diske yazılmaz. Varsayılan olarak kapalıdır.",
+  "Widgets and desktop display": "Araç takımları ve masaüstü ekranı",
+  "Stage Manager display mode": "Sahne Yöneticisi ekran modu",
+  "Independent on each display": "Her ekranda bağımsız",
+  "Only on the desktop display": "Yalnızca masaüstü ekranında",
+  "Place on outer display edges": "Ekranların dış kenarlarına yerleştir",
+  "With multiple displays, keep cards on the outer side of side-by-side screens instead of the shared edge.": "Birden fazla yan yana ekranda kartları ortak kenar yerine her ekranın dış kenarında tutar."
  }
 }

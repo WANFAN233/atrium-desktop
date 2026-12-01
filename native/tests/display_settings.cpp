@@ -116,8 +116,9 @@ void CheckSettings()
         Require(Settings::FromJson(settings.ToJson(), Settings{}, parsed) && parsed.taskbarApps == mode, "every task distribution mode survives saving");
     }
     Require(Settings::FromJson(LR"({"height":64})", Settings{}, parsed) && parsed.dockDisplayMode == L"follow" && parsed.taskbarApps == L"all" &&
-                parsed.dockDisplayDelay == 450 && !parsed.taskbarRightPrimaryOnly && parsed.notifyPlacement == L"dock",
-            "old settings retain right-side elements and default dock notifications");
+                parsed.dockDisplayDelay == 450 && !parsed.taskbarRightPrimaryOnly && parsed.notifyPlacement == L"dock" && parsed.stageDisplayMode == L"all" &&
+                !parsed.stageOuterEdge,
+            "old settings retain right-side elements, stage display defaults, and default dock notifications");
     Require(Settings::FromJson(LR"({"notifyPlacement":"bad"})", Settings{}, parsed) && parsed.notifyPlacement == L"dock",
             "invalid notification placement uses the default");
     Require(Settings::FromJson(LR"({"notifyPlacement":false})", settings, parsed) && parsed.notifyPlacement == L"topRight",

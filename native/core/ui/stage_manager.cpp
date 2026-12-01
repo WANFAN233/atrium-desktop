@@ -1,20 +1,15 @@
 #include "ui/stage_manager.h"
 
 #include "log.h"
-#include "settings.h"
 #include "shell/games.h"
 
 #include <windowsx.h>
-#include <winrt/Windows.Data.Json.h>
-#include <winrt/Windows.Foundation.Collections.h>
 
 #include <algorithm>
 #include <cmath>
 #include <ranges>
 #include <unordered_map>
 #include <utility>
-
-namespace json = winrt::Windows::Data::Json;
 
 namespace atrium {
 
@@ -23,73 +18,16 @@ namespace {
 constexpr UINT WM_STAGE_PICTURE = WM_APP + 0x5C; // a window's picture was taken
 constexpr float kCloseHitR = 14;                 // DIP
 
-std::wstring StatePath()
-{
-    std::wstring path = SettingsPath();
-    return path.substr(0, path.find_last_of(L'\\')) + L"\\stage.json";
-}
-
-StageManager* g_stage = nullptr; // the one Stage Manager, for its WinEvent hooks
-
-void CALLBACK OnWinEvent(HWINEVENTHOOK, DWORD event, HWND h, LONG object, LONG, DWORD, DWORD)
-{
-    if (object != OBJID_WINDOW || !h || !g_stage)
-        return;
-    if (event == EVENT_SYSTEM_MINIMIZESTART)
-        g_stage->Minimized(h);
-    else
-        g_stage->MoveSize(h, event == EVENT_SYSTEM_MOVESIZESTART);
-}
-
-std::vector<std::pair<HWND, std::wstring>> ParseParkedArray(const json::JsonObject& root)
-{
-    std::vector<std::pair<HWND, std::wstring>> out;
-    if (!root.HasKey(L"parked") || root.GetNamedValue(L"parked").ValueType() != json::JsonValueType::Array)
-        return out;
-    for (const auto& v : root.GetNamedArray(L"parked")) {
-        if (v.ValueType() != json::JsonValueType::Object)
-            continue;
-        auto o = v.GetObject();
-        if (!o.HasKey(L"hwnd") || !o.HasKey(L"key") || o.GetNamedValue(L"hwnd").ValueType() != json::JsonValueType::Number ||
-            o.GetNamedValue(L"key").ValueType() != json::JsonValueType::String)
-            continue;
-        HWND h = reinterpret_cast<HWND>(uintptr_t(o.GetNamedNumber(L"hwnd")));
-        // A window handle is only reused once its window is gone; one still down is the same.
-        if (!IsWindow(h) || !IsWindowVisible(h) || !IsIconic(h))
-            continue;
-        std::wstring key(o.GetNamedString(L"key"));
-        if (key.find(L'|') == std::wstring::npos)
-            key = StageManager::WindowKey(key, h); // kept by an earlier version, by app
-        out.emplace_back(h, std::move(key));
-    }
-    return out;
-}
-
-std::vector<std::vector<std::wstring>> ParseRecentSets(const json::JsonObject& root)
-{
-    std::vector<std::vector<std::wstring>> out;
-    if (!root.HasKey(L"sets") || root.GetNamedValue(L"sets").ValueType() != json::JsonValueType::Array)
-        return out;
-    for (const auto& v : root.GetNamedArray(L"sets")) {
-        if (v.ValueType() != json::JsonValueType::Array)
-            continue;
-        std::vector<std::wstring> raw;
-        for (const auto& k : v.GetArray())
-            if (k.ValueType() == json::JsonValueType::String)
-                raw.emplace_back(k.GetString());
-        if (!raw.empty())
-            out.push_back(std::move(raw));
-    }
-    return out;
-}
+bool KeyMatchesWindow(const std::wstring& key, const std::wstring& suffix) { return key.size() > suffix.size() && key.ends_with(suffix); }
 
 } // namespace
 
-StageManager::StageManager(HINSTANCE instance, TaskModel& tasks)
+StageManager::StageManager(HINSTANCE instance, TaskModel& tasks, std::wstring displayId)
     : tasks_(tasks),
       surface_(instance, L"Atrium Stage Manager", false),
       flight_(instance, L"Atrium Stage Flight", false, 0, false, true),
       snapshots_(surface_.Hwnd(), WM_STAGE_PICTURE),
+      displayId_(std::move(displayId)),
       actionWorker_([this] { ActionWorker(); })
 {
     surface_.SetGlassless(true);
@@ -110,17 +48,10 @@ StageManager::StageManager(HINSTANCE instance, TaskModel& tasks)
     surface_.message = [this](UINT m, WPARAM w, LPARAM l, LRESULT& r) { return Message(m, w, l, r); };
     if (FAILED(CoCreateInstance(CLSID_VirtualDesktopManager, nullptr, CLSCTX_ALL, IID_PPV_ARGS(desktops_.put()))))
         desktops_ = nullptr;
-    Load(); // windows a previous run put away (it may not have ended well)
 }
 
 StageManager::~StageManager()
 {
-    if (g_stage == this)
-        g_stage = nullptr;
-    if (minimizeHook_)
-        UnhookWinEvent(minimizeHook_);
-    if (moveHook_)
-        UnhookWinEvent(moveHook_);
     std::unique_lock lk(actionLock_);
     actionStop_ = true;
     lk.unlock();
@@ -177,7 +108,7 @@ void StageManager::SetExcluded(std::vector<std::wstring> apps)
     if (!changed && !touched)
         return;
     openIntent_.Cancel();
-    Save();
+    NotifyStateChanged();
     Update(tasks_.Snapshot(true));
     Rebuild();
 }
@@ -190,7 +121,8 @@ void StageManager::SetEnabled(bool on)
     enabled_ = on;
     openIntent_.Cancel();
     pressed_ = -1;
-    SyncMoveHook();
+    if (!on && (dragWindow_ || dragHover_ >= 0))
+        CancelDrag();
     if (on) {
         stage_.clear();
         pending_.clear();
@@ -261,31 +193,7 @@ void StageManager::SetMinimizeToStrip(bool on)
         return;
     minimizeToStrip_ = on;
     ReleaseUp();
-    // Out of context, on this thread: the picture leaves the window's place as it goes down.
-    if (on && !minimizeHook_) {
-        g_stage = this;
-        minimizeHook_ =
-            SetWinEventHook(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZESTART, nullptr, OnWinEvent, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
-    } else if (!on && minimizeHook_) {
-        UnhookWinEvent(minimizeHook_);
-        minimizeHook_ = nullptr;
-    }
     Log(L"stage: minimized windows %s", on ? L"go to the strip" : L"stay minimized");
-}
-
-void StageManager::SyncMoveHook()
-{
-    const bool want = enabled_ && dragMerge_;
-    if (want && !moveHook_) {
-        g_stage = this;
-        moveHook_ =
-            SetWinEventHook(EVENT_SYSTEM_MOVESIZESTART, EVENT_SYSTEM_MOVESIZEEND, nullptr, OnWinEvent, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
-    } else if (!want && moveHook_) {
-        UnhookWinEvent(moveHook_);
-        moveHook_ = nullptr;
-    }
-    if (!want && (dragWindow_ || dragHover_ >= 0))
-        CancelDrag();
 }
 
 void StageManager::SetMonitor(HMONITOR monitor, bool refresh)
@@ -293,16 +201,68 @@ void StageManager::SetMonitor(HMONITOR monitor, bool refresh)
     const bool changed = monitor != monitor_;
     if (!changed && !refresh)
         return;
-    // Release windows on the old display before managing another one.
-    if (changed && monitor_)
-        RestoreAll();
     monitor_ = monitor;
     coveredAt_ = 0;
-    if (changed && enabled_)
+    if (changed && enabled_ && monitor_)
         Update(tasks_.Snapshot(true));
     Rebuild();
-    if (changed && enabled_)
+    if (changed && enabled_ && monitor_)
         Watch();
+}
+
+void StageManager::ReleaseWindow(HWND window)
+{
+    if (!window)
+        return;
+    bool changed = false;
+    if (up_.erase(window) > 0) {
+        SetTransitions(window, true);
+        changed = true;
+    }
+    if (parked_.erase(window) > 0) {
+        SetTransitions(window, true);
+        changed = true;
+    }
+    restoring_.erase(window);
+    if (std::erase_if(flights_, [window](const Flight& f) { return f.window == window; }) > 0)
+        changed = true;
+    if (auto it = pictures_.find(window); it != pictures_.end()) {
+        if (it->second.gen)
+            ForgetImages(L"stage|w|" + std::to_wstring(reinterpret_cast<uintptr_t>(window)) + L"|" + std::to_wstring(it->second.gen), true);
+        pictures_.erase(it);
+    }
+    if (dragWindow_ == window)
+        CancelDrag();
+    const std::wstring suffix = WindowKey(L"", window);
+    auto matches = [&suffix](const std::wstring& key) { return KeyMatchesWindow(key, suffix); };
+    changed |= std::erase_if(stage_, matches) > 0;
+    changed |= std::erase_if(pending_, matches) > 0;
+    for (Set& set : recent_)
+        changed |= std::erase_if(set, matches) > 0;
+    changed |= std::erase_if(recent_, [](const Set& set) { return set.empty(); }) > 0;
+    if (!changed)
+        return;
+    Rebuild();
+    NotifyStateChanged();
+}
+
+void StageManager::ReleaseMovedOffWindows()
+{
+    if (!monitor_)
+        return;
+    std::vector<HWND> moved;
+    auto collect = [&](HWND h) {
+        if (h != dragWindow_ && IsWindow(h) && IsWindowVisible(h) && !IsIconic(h) && !OnMonitor(h, monitor_) && std::ranges::find(moved, h) == moved.end())
+            moved.push_back(h);
+    };
+    for (const auto& [h, frame] : up_)
+        collect(h);
+    for (const TaskItem& t : items_)
+        if (HasKey(stage_, t.key))
+            for (HWND h : t.windows)
+                collect(h);
+    for (HWND h : moved)
+        ReleaseWindow(h);
 }
 
 void StageManager::ProcessOpenIntent()
@@ -375,6 +335,7 @@ void StageManager::Update(const std::vector<TaskItem>& items)
     BuildTaskItems(items, root);
     coveredAt_ = 0; // windows moved: look again
     Prune();
+    ReleaseMovedOffWindows();
     ProcessOpenIntent();
     AdoptMinimized();
     if (!pending_.empty() && GetTickCount64() > pendingUntil_)
@@ -467,43 +428,35 @@ std::vector<HWND> StageManager::ParkedInOrder() const
     return out;
 }
 
-void StageManager::Save()
+void StageManager::NotifyStateChanged()
 {
-    json::JsonArray list;
-    for (HWND h : ParkedInOrder()) {
-        json::JsonObject o;
-        o.SetNamedValue(L"hwnd", json::JsonValue::CreateNumberValue(double(reinterpret_cast<uintptr_t>(h))));
-        o.SetNamedValue(L"key", json::JsonValue::CreateStringValue(parked_[h].key));
-        list.Append(o);
-    }
-    json::JsonArray sets;
-    for (const Set& set : recent_) {
-        json::JsonArray keys;
-        for (const std::wstring& k : set)
-            keys.Append(json::JsonValue::CreateStringValue(k));
-        sets.Append(keys);
-    }
-    json::JsonObject root;
-    root.SetNamedValue(L"parked", list);
-    root.SetNamedValue(L"sets", sets);
-    const std::wstring path = StatePath();
-    if (!SaveStageState(std::wstring(root.Stringify()), saved_, [&](const std::wstring& text) { return WriteTextFile(path, text); }))
-        Log(L"stage: could not write %s", path.c_str());
+    if (onStateChanged)
+        onStateChanged();
 }
 
-void StageManager::Load()
+StageDisplaySavedState StageManager::ExportState() const
 {
-    json::JsonObject root{nullptr};
-    std::wstring text = ReadTextFile(StatePath());
-    if (text.empty() || !json::JsonObject::TryParse(text, root))
-        return;
-    saved_ = text;
-    for (auto& [h, key] : ParseParkedArray(root))
+    StageDisplaySavedState state;
+    for (HWND h : ParkedInOrder())
+        state.parked.push_back({reinterpret_cast<uintptr_t>(h), parked_.at(h).key});
+    state.sets = recent_;
+    return state;
+}
+
+void StageManager::LoadState(const StageDisplaySavedState& state)
+{
+    for (const StageSavedWindow& w : state.parked) {
+        HWND h = reinterpret_cast<HWND>(w.hwnd);
+        if (!IsWindow(h) || !IsWindowVisible(h) || !IsIconic(h))
+            continue;
+        std::wstring key = w.key;
+        if (key.find(L'|') == std::wstring::npos)
+            key = WindowKey(key, h); // kept by an earlier version, by app
         parked_[h] = Parked{std::move(key), ++seq_, 0, true, {}};
-    for (const auto& raw : ParseRecentSets(root)) {
+    }
+    for (const Set& raw : state.sets) {
         Set set;
         for (const std::wstring& key : raw) {
-            // An app (an earlier version's set): its windows.
             for (const auto& [h, p] : parked_)
                 if ((p.key == key || (key.find(L'|') == std::wstring::npos && AppKeyOf(p.key) == key)) && !HasKey(set, p.key))
                     set.push_back(p.key);
@@ -511,7 +464,6 @@ void StageManager::Load()
         for (const std::wstring& k : set) // each on a card of its own (an earlier version kept the stage's windows together)
             recent_.push_back(Set{k});
     }
-    // Apps only known from their windows: each a set of its own.
     for (const auto& [h, p] : parked_)
         if (std::ranges::none_of(recent_, [&](const Set& set) { return HasKey(set, p.key); }))
             recent_.push_back(Set{p.key});
@@ -639,7 +591,8 @@ bool StageManager::Message(UINT m, WPARAM w, LPARAM l, LRESULT& result)
 void StageManager::SetDragMerge(bool on)
 {
     dragMerge_ = on;
-    SyncMoveHook();
+    if (!dragMerge_ && (dragWindow_ || dragHover_ >= 0))
+        CancelDrag();
 }
 
 int StageManager::EntryAt(POINT pt) const
@@ -711,7 +664,9 @@ void StageManager::FinishDrag(HWND window)
     for (HWND w : entries_[size_t(hit)].windows)
         if (Pose pose; StripPose(w, pose))
             from[w] = pose;
-    MoveBeside(window);
+    if (onWindowClaimed)
+        onWindowClaimed(window);
+    MoveBeside(window, true);
     std::erase(stage_, key);
     pending_ = nextStage;
     pendingUntil_ = GetTickCount64() + kPendingMs + ULONGLONG(kFlightMs);

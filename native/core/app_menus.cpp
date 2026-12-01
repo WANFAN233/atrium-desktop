@@ -13,7 +13,7 @@
 #include "shell/shell_icon.h"
 #include "shell/shell_launch.h"
 #include "shell/shell_verbs.h"
-#include "ui/stage_manager.h"
+#include "ui/stage_host.h"
 #include "win32_path.h"
 
 #include <shlobj.h>
@@ -164,7 +164,7 @@ void ExecuteAppMenuCommand(const AppCommandContext& ctx, int cmd)
     case CmdNewWindow: ctx.target.launch(); break;
     case CmdStageAdd:
         if (ctx.env.stage && ctx.env.stage->Enabled())
-            ctx.env.stage->OpenInCurrentGroup(ctx.target.key, ctx.target.launch);
+            ctx.env.stage->OpenInCurrentGroup(ctx.target.key, ctx.target.launch, ctx.env.activeBar().Monitor());
         else if (!ctx.target.windows.empty())
             ctx.env.tasks->Activate(ctx.target.key);
         else

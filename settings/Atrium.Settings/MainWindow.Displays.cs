@@ -20,6 +20,7 @@ public sealed partial class MainWindow
         MainDisplays.RefreshClicked += OnRefreshDisplays;
         MainDisplays.SystemDisplaysClicked += OnSystemDisplays;
         MainDisplays.DisplayModeChecked += OnDisplayModeChecked;
+        MainDisplays.StageDisplayModeChecked += OnStageDisplayModeChecked;
         MainDisplays.DockDisplayChanged += OnDockDisplayChanged;
         MainDisplays.DesktopDisplayChanged += OnDesktopDisplayChanged;
         MainDisplays.TaskbarAppsChanged += OnTaskbarAppsChanged;
@@ -64,6 +65,7 @@ public sealed partial class MainWindow
             _ => MainDisplays.FollowRadio,
         };
         mode.IsChecked = true;
+        (CurrentSettings.StageDisplayMode == "desktop" ? MainDisplays.StageDesktopRadio : MainDisplays.StageAllRadio).IsChecked = true;
         MainDisplays.DelayTile.SetValue(CurrentSettings.DockDisplayDelay);
         MainDisplays.AppsPicker.SelectedIndex = CurrentSettings.TaskbarApps switch { "primaryAndWindow" => 1, "window" => 2, _ => 0 };
         MainDisplays.RightPrimaryOnlyTile.IsOn = CurrentSettings.TaskbarRightPrimaryOnly;
@@ -83,6 +85,13 @@ public sealed partial class MainWindow
         CurrentSettings.DockDisplayMode = (string)((RadioButton)sender).Tag;
         UpdateDisplayControls();
         RefreshDisplays();
+        Changed();
+    }
+
+    private void OnStageDisplayModeChecked(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        CurrentSettings.StageDisplayMode = (string)((RadioButton)sender).Tag;
         Changed();
     }
 

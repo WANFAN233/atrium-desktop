@@ -39,7 +39,7 @@
 #include "ui/menu_bar.h"
 #include "ui/notifications.h"
 #include "shell/games.h"
-#include "ui/stage_manager.h"
+#include "ui/stage_host.h"
 #include "ui/start_menu.h"
 #include "ui/tray_panel.h"
 #include "ui/window_preview.h"
@@ -505,7 +505,7 @@ void InitializeSubsystems(HINSTANCE instance, Settings& settings)
     InitializeMenuBar(instance);
     g_app.widgets = std::make_unique<DesktopWidgets>(instance);
     g_app.widgets->ReloadLanguage();
-    g_app.stage = std::make_unique<StageManager>(instance, *g_app.tasks);
+    g_app.stage = std::make_unique<StageHost>(instance, *g_app.tasks);
     g_app.stage->onCoverSoon = [](HMONITOR monitor) {
         ForBars([&](Bar& bar) {
             if (bar.Monitor() == monitor)

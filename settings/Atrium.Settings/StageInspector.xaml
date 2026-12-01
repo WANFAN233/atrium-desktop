@@ -19,6 +19,10 @@
                                  Style="{StaticResource SegmentStyle}" Checked="OnStageSideChecked" />
                 </local:SegmentTrack>
             </StackPanel>
+            <local:ToggleTile x:Name="StageOuterEdgeSwitch" Title="Place on outer display edges"
+                              SwitchName="Place on outer display edges"
+                              Note="With multiple displays, keep cards on the outer side of side-by-side screens instead of the shared edge."
+                              Toggled="OnStageOuterEdgeToggled" Flat="True" />
             <StackPanel Style="{StaticResource FlatRowStyle}">
                 <TextBlock Text="Visibility" Style="{StaticResource RowTitleStyle}" />
                 <local:SegmentTrack>

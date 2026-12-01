@@ -99,7 +99,9 @@ internal sealed partial class BarSettings
             ["widgetsOnRight"] = WidgetsOnRight,
             ["widgetBackdrop"] = WidgetBackdrop,
             ["stageManager"] = StageManager,
+            ["stageDisplayMode"] = StageDisplayMode,
             ["stageOnRight"] = StageOnRight,
+            ["stageOuterEdge"] = StageOuterEdge,
             ["stageAutoHide"] = StageAutoHide,
             ["stageMinimize"] = StageMinimize,
             ["stageDragMerge"] = StageDragMerge,
@@ -251,7 +253,10 @@ internal sealed partial class BarSettings
         string widgetBackdrop = Str("widgetBackdrop", f.WidgetBackdrop);
         s.WidgetBackdrop = widgetBackdrop == "wallpaper" ? "wallpaper" : "desktop";
         s.StageManager = Flag("stageManager", f.StageManager);
+        string stageDisplayMode = Str("stageDisplayMode", f.StageDisplayMode);
+        s.StageDisplayMode = stageDisplayMode == "desktop" ? "desktop" : "all";
         s.StageOnRight = Flag("stageOnRight", f.StageOnRight);
+        s.StageOuterEdge = Flag("stageOuterEdge", f.StageOuterEdge);
         s.StageAutoHide = Flag("stageAutoHide", f.StageAutoHide);
         s.StageMinimize = Flag("stageMinimize", f.StageMinimize);
         s.StageDragMerge = Flag("stageDragMerge", f.StageDragMerge);

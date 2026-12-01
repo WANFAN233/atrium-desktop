@@ -17,14 +17,14 @@
 namespace atrium {
 
 class SettingsServer;
-class StageManager;
+class StageHost;
 
 struct AppMenuEnv {
     HWND host = nullptr;
     GlassMenu* menu = nullptr;
     TaskModel* tasks = nullptr;
     SettingsServer* server = nullptr;
-    StageManager* stage = nullptr;
+    StageHost* stage = nullptr;
     std::function<Bar&()> activeBar;
     std::function<void(const wchar_t* page)> openSettings;
     std::function<bool()> barOn;

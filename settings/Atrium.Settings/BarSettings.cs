@@ -130,7 +130,9 @@ internal sealed partial class BarSettings
     public bool WidgetsOnRight { get; set; }
     public string WidgetBackdrop { get; set; } = "desktop"; // desktop (captured live) | wallpaper (the files, least work)
     public bool StageManager { get; set; }             // the app in front on the stage, the others in a strip at the side
+    public string StageDisplayMode { get; set; } = "all"; // all | desktop
     public bool StageOnRight { get; set; }             // the strip's side; left by default (the widgets take the other side)
+    public bool StageOuterEdge { get; set; }           // place each side-by-side display's strip on its outer edge
     public bool StageAutoHide { get; set; }            // the strip only comes out while the pointer rests on its edge
     public bool StageMinimize { get; set; }            // a window minimized on the stage goes to the strip (off unless chosen)
     public bool StageDragMerge { get; set; } = true;   // a window released over a group in the strip joins it
@@ -238,7 +240,8 @@ internal sealed partial class BarSettings
         WeChatBlockOfficial == o.WeChatBlockOfficial && WeChatReadDb == o.WeChatReadDb && NotifyFeishu == o.NotifyFeishu &&
         NotifyQQ == o.NotifyQQ && NotifyWeCom == o.NotifyWeCom && NotifyDingTalk == o.NotifyDingTalk &&
         AttentionLight == o.AttentionLight && AttentionBounce == o.AttentionBounce && BarBadges == o.BarBadges && Bar == o.Bar && Widgets == o.Widgets &&
-        WidgetsOnRight == o.WidgetsOnRight && WidgetBackdrop == o.WidgetBackdrop && StageManager == o.StageManager && StageOnRight == o.StageOnRight &&
+        WidgetsOnRight == o.WidgetsOnRight && WidgetBackdrop == o.WidgetBackdrop &&
+        StageManager == o.StageManager && StageDisplayMode == o.StageDisplayMode && StageOnRight == o.StageOnRight && StageOuterEdge == o.StageOuterEdge &&
         StageAutoHide == o.StageAutoHide && StageMinimize == o.StageMinimize &&
         StageDragMerge == o.StageDragMerge && StageCloseButton == o.StageCloseButton &&
         StageScrollWrap == o.StageScrollWrap && StageNotFullscreen == o.StageNotFullscreen &&

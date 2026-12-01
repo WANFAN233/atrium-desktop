@@ -131,6 +131,7 @@ add_library(atrium_core_lib STATIC
     ui/launchpad_input.cpp
     ui/launchpad_drag.cpp
     ui/now_playing_card.cpp
+    ui/stage_host.cpp
     ui/stage_manager.cpp
     ui/stage_layout.cpp
     ui/stage_paint.cpp

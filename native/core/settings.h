@@ -142,7 +142,9 @@ struct Settings {
     std::wstring widgetBackdrop = L"desktop"; // the widgets' glass: desktop (captured live, D38) | wallpaper (the files, least work)
     // Stage Manager (ui/stage_manager.h): the app in front on the stage, the others in a strip at the side.
     bool stageManager = false;
+    std::wstring stageDisplayMode = L"all"; // all (independent per display) | desktop (desktopDisplay only)
     bool stageOnRight = false;       // the strip's side; left by default (the widgets take the other side)
+    bool stageOuterEdge = false;     // place each side-by-side display's strip on its outer screen edge
     bool stageAutoHide = false;      // the strip only comes out while the pointer rests on its edge of the screen
     bool stageMinimize = false;      // a window minimized on the stage goes to the strip
     bool stageDragMerge = true;      // a window released over a group in the strip joins it

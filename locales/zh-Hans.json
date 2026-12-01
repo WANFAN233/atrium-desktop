@@ -1145,6 +1145,12 @@
   "Opens File Explorer.": "打开文件资源管理器。",
   "Read WeChat local database (experimental)": "读取微信本地数据库（实验性）",
   "Read WeChat local database": "读取微信本地数据库",
-  "Reads WeChat 4.x's local encrypted session and contact databases in memory (read-only) for chat names and message previews, including on WeChat 4.2.1.11+ or when closed to the tray. Decrypted data never touches disk. Off by default.": "在内存中只读解密微信 4.x 本地会话与联系人数据库，以获取会话名称和消息预览（支持微信 4.2.1.11+ 及关闭到托盘状态）。解密数据不会写入磁盘，默认关闭。"
+  "Reads WeChat 4.x's local encrypted session and contact databases in memory (read-only) for chat names and message previews, including on WeChat 4.2.1.11+ or when closed to the tray. Decrypted data never touches disk. Off by default.": "在内存中只读解密微信 4.x 本地会话与联系人数据库，以获取会话名称和消息预览（支持微信 4.2.1.11+ 及关闭到托盘状态）。解密数据不会写入磁盘，默认关闭。",
+  "Widgets and desktop display": "小组件与桌面显示器",
+  "Stage Manager display mode": "台前调度显示方式",
+  "Independent on each display": "在每个显示器上各自独立",
+  "Only on the desktop display": "仅在桌面显示器上",
+  "Place on outer display edges": "放置在屏幕外侧边缘",
+  "With multiple displays, keep cards on the outer side of side-by-side screens instead of the shared edge.": "多显示器横向拼接时，将卡片放在各屏幕不邻接其他屏幕的外侧边缘，而不是共享交界边。"
  }
 }

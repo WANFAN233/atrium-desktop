@@ -37,7 +37,7 @@
 #include "ui/ime_bubble.h"
 #include "ui/notifications.h"
 #include "ui/popup_theme.h"
-#include "ui/stage_manager.h"
+#include "ui/stage_host.h"
 #include "ui/start_menu.h"
 #include "ui/tray_panel.h"
 #include "ui/window_preview.h"
@@ -104,16 +104,13 @@ void ApplyNotificationSources(const Settings& s, bool badgesChanged)
 
 void ApplyDesktopAndSystemSettings(const Settings& s)
 {
-    const HMONITOR desktop = ResolveDisplay(ConnectedDisplays(), s.desktopDisplay);
+    const auto displays = ConnectedDisplays();
+    const HMONITOR desktop = ResolveDisplay(displays, s.desktopDisplay);
     g_app.widgets->SetMonitor(desktop);
     g_app.widgets->SetOnRight(s.widgetsOnRight);
-    g_app.widgets->SetStageSide(s.stageManager ? (s.stageOnRight ? 1 : -1) : 0);
-    g_app.stage->SetMonitor(desktop), g_app.stage->SetOnRight(s.stageOnRight), g_app.stage->SetAutoHide(s.stageAutoHide);
-    g_app.stage->SetMinimizeToStrip(s.stageMinimize), g_app.stage->SetDragMerge(s.stageDragMerge);
-    g_app.stage->SetExcluded(s.stageExcluded), SetUserGames(s.stageExcluded);
-    g_app.stage->SetCloseButton(s.stageCloseButton), g_app.stage->SetScrollWrap(s.stageScrollWrap);
-    g_app.stage->SetNotFullscreen(s.stageNotFullscreen);
-    g_app.stage->SetAvoid(s.stageAvoid), g_app.stage->SetEnabled(s.stageManager);
+    SetUserGames(s.stageExcluded);
+    g_app.stage->ApplySettings(s, displays);
+    g_app.widgets->SetStageSide(g_app.stage->StageSideOnMonitor(desktop));
     const GenieTiming gt = GenieTimingForSpeed(s.genieSpeed);
     g_app.genie->SetTiming(gt.flightMs, gt.dissolveMs);
     g_app.genie->SetEnabled(s.genieMinimize && s.bar);
@@ -476,9 +473,11 @@ void SyncDesktopDropBars()
 
 void UpdateDesktopMonitor(bool notify)
 {
-    const HMONITOR desktop = ResolveDisplay(ConnectedDisplays(), g_app.desktopDisplay);
+    const auto displays = ConnectedDisplays();
+    const HMONITOR desktop = ResolveDisplay(displays, g_app.desktopDisplay);
     g_app.widgets->SetMonitor(desktop, true);
-    g_app.stage->SetMonitor(desktop, true);
+    g_app.stage->SyncDisplays(displays, true);
+    g_app.widgets->SetStageSide(g_app.stage->StageSideOnMonitor(desktop));
     if (notify)
         g_app.notes->PanelsChanged();
 }

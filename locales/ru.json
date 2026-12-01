@@ -1143,6 +1143,12 @@
   "Opens File Explorer.": "Открывает проводник.",
   "Read WeChat local database (experimental)": "Чтение локальной базы WeChat (экспериментально)",
   "Read WeChat local database": "Чтение локальной базы WeChat",
-  "Reads WeChat 4.x's local encrypted session and contact databases in memory (read-only) for chat names and message previews, including on WeChat 4.2.1.11+ or when closed to the tray. Decrypted data never touches disk. Off by default.": "Расшифровывает локальные базы сессий и контактов WeChat 4.x в памяти (только чтение) для имён чатов и текста сообщений, включая WeChat 4.2.1.11+ и сворачивание в трей. Расшифрованные данные не записываются на диск. По умолчанию выключено."
+  "Reads WeChat 4.x's local encrypted session and contact databases in memory (read-only) for chat names and message previews, including on WeChat 4.2.1.11+ or when closed to the tray. Decrypted data never touches disk. Off by default.": "Расшифровывает локальные базы сессий и контактов WeChat 4.x в памяти (только чтение) для имён чатов и текста сообщений, включая WeChat 4.2.1.11+ и сворачивание в трей. Расшифрованные данные не записываются на диск. По умолчанию выключено.",
+  "Widgets and desktop display": "Экран виджетов и рабочего стола",
+  "Stage Manager display mode": "Режим экранов Сцены",
+  "Independent on each display": "Независимо на каждом экране",
+  "Only on the desktop display": "Только на экране рабочего стола",
+  "Place on outer display edges": "Размещать у внешних краёв экранов",
+  "With multiple displays, keep cards on the outer side of side-by-side screens instead of the shared edge.": "При расположении нескольких экранов рядом удерживать карточки на внешнем крае каждого экрана, а не на общей границе."
  }
 }

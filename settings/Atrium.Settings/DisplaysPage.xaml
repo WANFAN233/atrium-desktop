@@ -58,7 +58,16 @@
             <StackPanel Spacing="12">
                 <TextBlock Text="Desktop display" Style="{StaticResource SectionStyle}" />
                 <ComboBox x:Name="DesktopDisplayPicker" DisplayMemberPath="Name" HorizontalAlignment="Stretch"
-                          AutomationProperties.Name="Widgets and Stage Manager display" SelectionChanged="OnDesktopDisplay" />
+                          AutomationProperties.Name="Widgets and desktop display" SelectionChanged="OnDesktopDisplay" />
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource TileStyle}">
+            <StackPanel Spacing="16">
+                <TextBlock Text="Stage Manager display mode" Style="{StaticResource SectionStyle}" />
+                <RadioButton x:Name="StageDisplayAll" Content="Independent on each display" Tag="all" GroupName="stagedisplay"
+                             Checked="OnStageDisplayMode" />
+                <RadioButton x:Name="StageDisplayDesktop" Content="Only on the desktop display" Tag="desktop" GroupName="stagedisplay"
+                             Checked="OnStageDisplayMode" />
             </StackPanel>
         </Border>
         <TextBlock x:Name="DisplayFallback" Style="{StaticResource FootnoteStyle}" TextWrapping="Wrap" />

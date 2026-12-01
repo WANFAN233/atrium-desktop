@@ -122,6 +122,7 @@ void ReadModuleSettingsJson(const json::JsonObject& o, Settings& s)
     flag(L"widgetsOnRight", s.widgetsOnRight);
     flag(L"stageManager", s.stageManager);
     flag(L"stageOnRight", s.stageOnRight);
+    flag(L"stageOuterEdge", s.stageOuterEdge);
     flag(L"stageAutoHide", s.stageAutoHide);
     flag(L"stageMinimize", s.stageMinimize);
     flag(L"stageDragMerge", s.stageDragMerge);
@@ -424,7 +425,9 @@ void WriteSystemJson(const json::JsonObject& o, const Settings& s)
     str(L"widgetBackdrop", s.widgetBackdrop);
     str(L"widgetMaterial", s.widgetMaterial);
     flag(L"stageManager", s.stageManager);
+    str(L"stageDisplayMode", s.stageDisplayMode);
     flag(L"stageOnRight", s.stageOnRight);
+    flag(L"stageOuterEdge", s.stageOuterEdge);
     flag(L"stageAutoHide", s.stageAutoHide);
     flag(L"stageMinimize", s.stageMinimize);
     flag(L"stageDragMerge", s.stageDragMerge);
@@ -519,6 +522,8 @@ void Settings::Clamp()
         startIcon.clear();
     if (dockDisplayMode != L"primary" && dockDisplayMode != L"fixed" && dockDisplayMode != L"all")
         dockDisplayMode = L"follow";
+    if (stageDisplayMode != L"desktop")
+        stageDisplayMode = L"all";
     if (startupMode != L"task")
         startupMode = L"run";
     if (taskbarApps != L"primaryAndWindow" && taskbarApps != L"window")
@@ -613,6 +618,7 @@ bool Settings::FromJson(const std::wstring& text, const Settings& base, Settings
     num(L"dockDisplayDelay", s.dockDisplayDelay);
     display(L"dockDisplay", s.dockDisplay);
     display(L"desktopDisplay", s.desktopDisplay);
+    display(L"stageDisplayMode", s.stageDisplayMode);
     display(L"taskbarApps", s.taskbarApps);
     flag(L"taskbarRightPrimaryOnly", s.taskbarRightPrimaryOnly);
     flag(L"windowsContextMenu", s.windowsContextMenu);

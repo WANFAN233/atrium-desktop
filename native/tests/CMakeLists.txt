@@ -228,6 +228,10 @@ add_executable(stage_watch_tests stage_watch.cpp)
 target_link_libraries(stage_watch_tests PRIVATE atrium_core_lib)
 add_test(NAME stage_watch COMMAND stage_watch_tests)
 
+add_executable(stage_displays_tests stage_displays.cpp)
+target_link_libraries(stage_displays_tests PRIVATE atrium_core_lib)
+add_test(NAME stage_displays COMMAND stage_displays_tests)
+
 add_executable(app_catalog_rules_tests app_catalog_rules.cpp)
 target_link_libraries(app_catalog_rules_tests PRIVATE atrium_core_lib)
 add_test(NAME app_catalog_rules COMMAND app_catalog_rules_tests)

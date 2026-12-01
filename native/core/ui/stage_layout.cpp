@@ -440,7 +440,12 @@ void StageManager::Watch()
     if (enabled_) {
         HWND fg = GetForegroundWindow();
         wchar_t cls[16] = {};
-        const bool atDesktop = fg && GetClassNameW(fg, cls, 16) && (!wcscmp(cls, L"Progman") || !wcscmp(cls, L"WorkerW"));
+        const bool rawDesktop = fg && GetClassNameW(fg, cls, 16) && (!wcscmp(cls, L"Progman") || !wcscmp(cls, L"WorkerW"));
+        if (!rawDesktop)
+            desktopFgMonitor_ = nullptr;
+        else if (!desktopFgMonitor_ || (anyButtonDown && !desktopStow_.buttonDown))
+            desktopFgMonitor_ = MonitorFromPoint(p, MONITOR_DEFAULTTONULL);
+        const bool atDesktop = rawDesktop && IsDesktopStowOnMonitor(monitor_, desktopFgMonitor_);
         // A window minimized on the stage goes to the strip even when nothing else told of it.
         if (NeedsAdopt(now) && AdoptMinimized())
             Rebuild();
