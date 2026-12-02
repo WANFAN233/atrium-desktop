@@ -208,7 +208,7 @@ Require(settings.DockDisplayMode == original.DockDisplayMode && settings.DockDis
 foreach (var edit in new Action<BarSettings>[]
 {
     s => s.DockDisplayMode = "fixed", s => s.DockDisplayDelay += 50, s => s.DockDisplay += "other",
-    s => s.DesktopDisplay += "other", s => s.StageDisplayMode = "desktop", s => s.StageOuterEdge = true,
+    s => s.DesktopDisplay += "other", s => s.StageDisplayMode = "all", s => s.StageOuterEdge = true,
     s => s.TaskbarApps = "all", s => s.NotifyPlacement = "dock",
     s => s.NotifyFullscreen = true, s => s.NotifyAlways = true, s => s.NotifyTimeout = 15, s => s.TaskbarRightPrimaryOnly = false,
     s => s.HoverRise = true, s => s.NearEnter += 2, s => s.NearLeave += 2,

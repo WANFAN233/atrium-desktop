@@ -94,7 +94,7 @@
     "widgetBackdrop": {"type": "enum", "default": "desktop", "values": ["desktop", "wallpaper"], "fallback": "desktop"},
     "widgetMaterial": {"type": "enum", "default": "glass", "values": ["glass", "dusk", "color"], "fallback": "glass"},
     "stageManager": {"type": "bool", "default": false},
-    "stageDisplayMode": {"type": "enum", "default": "all", "values": ["all", "desktop"], "fallback": "all"},
+    "stageDisplayMode": {"type": "enum", "default": "desktop", "values": ["all", "desktop"], "fallback": "desktop"},
     "stageOnRight": {"type": "bool", "default": false},
     "stageOuterEdge": {"type": "bool", "default": false},
     "stageAutoHide": {"type": "bool", "default": false},

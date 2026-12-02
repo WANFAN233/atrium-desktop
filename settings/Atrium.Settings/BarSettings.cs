@@ -130,7 +130,7 @@ internal sealed partial class BarSettings
     public bool WidgetsOnRight { get; set; }
     public string WidgetBackdrop { get; set; } = "desktop"; // desktop (captured live) | wallpaper (the files, least work)
     public bool StageManager { get; set; }             // the app in front on the stage, the others in a strip at the side
-    public string StageDisplayMode { get; set; } = "all"; // all | desktop
+    public string StageDisplayMode { get; set; } = "desktop"; // desktop | all
     public bool StageOnRight { get; set; }             // the strip's side; left by default (the widgets take the other side)
     public bool StageOuterEdge { get; set; }           // place each side-by-side display's strip on its outer edge
     public bool StageAutoHide { get; set; }            // the strip only comes out while the pointer rests on its edge

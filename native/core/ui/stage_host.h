@@ -68,6 +68,7 @@ private:
     bool avoid_ = true;
     bool closeButton_ = true;
     bool scrollWrap_ = true;
+    bool notFullscreen_ = true;
     BarEdge barEdge_ = BarEdge::Bottom;
     std::wstring displayMode_ = L"all";
     std::wstring desktopDisplay_;

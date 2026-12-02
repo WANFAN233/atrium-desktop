@@ -254,7 +254,7 @@ internal sealed partial class BarSettings
         s.WidgetBackdrop = widgetBackdrop == "wallpaper" ? "wallpaper" : "desktop";
         s.StageManager = Flag("stageManager", f.StageManager);
         string stageDisplayMode = Str("stageDisplayMode", f.StageDisplayMode);
-        s.StageDisplayMode = stageDisplayMode == "desktop" ? "desktop" : "all";
+        s.StageDisplayMode = stageDisplayMode == "all" ? "all" : "desktop";
         s.StageOnRight = Flag("stageOnRight", f.StageOnRight);
         s.StageOuterEdge = Flag("stageOuterEdge", f.StageOuterEdge);
         s.StageAutoHide = Flag("stageAutoHide", f.StageAutoHide);

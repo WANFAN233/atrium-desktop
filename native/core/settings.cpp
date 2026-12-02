@@ -522,8 +522,8 @@ void Settings::Clamp()
         startIcon.clear();
     if (dockDisplayMode != L"primary" && dockDisplayMode != L"fixed" && dockDisplayMode != L"all")
         dockDisplayMode = L"follow";
-    if (stageDisplayMode != L"desktop")
-        stageDisplayMode = L"all";
+    if (stageDisplayMode != L"all")
+        stageDisplayMode = L"desktop";
     if (startupMode != L"task")
         startupMode = L"run";
     if (taskbarApps != L"primaryAndWindow" && taskbarApps != L"window")

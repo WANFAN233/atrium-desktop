@@ -117,6 +117,7 @@ void StageHost::ApplyParamsToStage(StageManager& stage, bool onRight) const
     stage.SetExcluded(excluded_);
     stage.SetCloseButton(closeButton_);
     stage.SetScrollWrap(scrollWrap_);
+    stage.SetNotFullscreen(notFullscreen_);
     stage.SetAvoid(avoid_);
 }
 
@@ -177,6 +178,7 @@ void StageHost::ApplySettings(const Settings& s, const std::vector<DisplayInfo>&
     avoid_ = s.stageAvoid;
     closeButton_ = s.stageCloseButton;
     scrollWrap_ = s.stageScrollWrap;
+    notFullscreen_ = s.stageNotFullscreen;
     excluded_ = s.stageExcluded;
     const bool enabledChanged = !applied_ || (s.stageManager != enabled_);
     applied_ = true;

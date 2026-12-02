@@ -112,14 +112,14 @@ void TestStageDisplaySettingsRoundTrip()
 {
     atrium::Settings s;
     atrium::Settings parsed;
-    Require(s.stageDisplayMode == L"all" && !s.stageOuterEdge, "stageDisplayMode defaults to all and stageOuterEdge defaults to false");
-    s.stageDisplayMode = L"desktop";
+    Require(s.stageDisplayMode == L"desktop" && !s.stageOuterEdge, "stageDisplayMode defaults to desktop and stageOuterEdge defaults to false");
+    s.stageDisplayMode = L"all";
     s.stageOuterEdge = true;
-    Require(atrium::Settings::FromJson(s.ToJson(), atrium::Settings{}, parsed) && parsed.stageDisplayMode == L"desktop" && parsed.stageOuterEdge,
+    Require(atrium::Settings::FromJson(s.ToJson(), atrium::Settings{}, parsed) && parsed.stageDisplayMode == L"all" && parsed.stageOuterEdge,
             "stageDisplayMode and stageOuterEdge survive round trip");
-    Require(atrium::Settings::FromJson(LR"({"stageDisplayMode":"bogus","stageOuterEdge":"bad"})", s, parsed) && parsed.stageDisplayMode == L"all" &&
+    Require(atrium::Settings::FromJson(LR"({"stageDisplayMode":"bogus","stageOuterEdge":"bad"})", s, parsed) && parsed.stageDisplayMode == L"desktop" &&
                 parsed.stageOuterEdge,
-            "invalid stageDisplayMode normalizes to all and malformed stageOuterEdge retains previous value");
+            "invalid stageDisplayMode normalizes to desktop and malformed stageOuterEdge retains previous value");
 }
 
 } // namespace
